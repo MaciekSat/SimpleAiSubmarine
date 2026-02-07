@@ -105,9 +105,12 @@ export class Submarine {
         this.buoyancy = -(Math.max(Math.min(this.bank1 + this.bank2, 160), 40) - 100) / 60; // normalize between -1
         // and 1
 
-        // update oxygen level
-        this.oxygen -= this.maxCrew * 0.1; // crew consumes oxygen
-        this.co2 += this.maxCrew * 0.1; // crew produces co2
+        // no oxygen consumption on the surface
+        if (this.depth < -1) {
+            // update oxygen level
+            this.oxygen -= this.maxCrew * 0.1; // crew consumes oxygen
+            this.co2 += this.maxCrew * 0.1; // crew produces co2
+        }
 
         // update food level
         this.food -= this.maxCrew * 0.001; // crew consumes food

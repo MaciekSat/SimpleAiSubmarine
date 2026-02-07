@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Submarine } from './Submarine.tsx';
 import { Environment } from './Environment.tsx';
+import { NeuralNetwork } from './NauralNetwork.tsx';
 
 export function Simulation() {
     const [labels, setLabels] = useState<string[]>(['10000.00', '0.00', '100000000.00', '5000.00', '20000.00', '10.00']);
@@ -11,6 +12,7 @@ export function Simulation() {
 
     const environmentRef = useRef<Environment | null>(null);
     const submarineRef = useRef<Submarine | null>(null);
+    const neuralNetworkRef = useRef<NeuralNetwork | null>(null);
 
     const initializedRef = useRef(false);
 
@@ -26,6 +28,9 @@ export function Simulation() {
 
         const submarine = new Submarine(setLabels);
         submarineRef.current = submarine;
+
+        const neuralNetwork = new NeuralNetwork();
+        neuralNetworkRef.current = neuralNetwork;
 
         submarine.spawnSubmarine(document.querySelector('.simulation') as HTMLDivElement);
         submarine.updateStatus(0, 0);

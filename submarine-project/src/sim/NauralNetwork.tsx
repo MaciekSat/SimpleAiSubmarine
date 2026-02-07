@@ -3,19 +3,23 @@ import { Neuron } from './Neuron.tsx';
 export class NeuralNetwork {
     sensorsCount: number = 0; // initial value depends on inputs
     outputsCount: number = 4; // forward, left, right, backward or other actions
-    hiddenLayers: number = 4;
-    layers: Array<Array<Neuron>> = [];
+    hiddenLayers: number = 2;
+    layers: Neuron[][] = [];
+    outputs: Neuron[] = [];
+
+    constructor(input: number, output: number) {
+        this.sensorsCount = input;
+        this.outputsCount = output;
+    }
 
     // find a way to tell AI to avoid using specific paths that lead to failure
     // also try to encourage it to try to build consciousness based on well established paths
     // try to work like Noyron RP from https://leap71.com/rp/
 
-    // disable specific actions based of knowledge of failure
-    // safety layer
-
     // nn pipeline
     // 1. input from sensors and data
-    // 2. nn proposes 10 or more actions
+    // 2. nn proposes 12 actions {evaluate each action}
+    // [mean, mean + bias, mean + bias * bias, mean - bias * bias, ...mean + randomClamped, ...mean - randomClamped]
     // 3a. world model applies the hard coded laws and predict outcome
     // 3b. world model evaluates predicted outcomes and score the actions
     // 3c. the action with best score is passed to the next step
@@ -46,6 +50,16 @@ export class NeuralNetwork {
     // 3. predict outcome
     // for depth control [more depth -> more pressure, some pressure threshold -> implosion -> negative reward]
     // not like this [at certain depth -> implosion] because it will learn to stay above that depth
+
+    //     Generate proposals
+    //     Actions = []
+    //     Actions.append(A_mean)
+    //
+    //     for i = 1 to 6:
+    //         Actions.append(biased(A_mean, i))
+    //
+    //     for i = 7 to K-1:
+    //         Actions.append(random_noise(A_mean))
 
     createLayers(inputsCount: number) {
         this.sensorsCount = inputsCount;
@@ -91,11 +105,11 @@ export class NeuralNetwork {
         }
     }
 
-    fireNeurons(inputs: number[]) {
+    fireNeurons(inputs: number[]): Neuron[] {
         // error checking
         if (inputs.length !== this.sensorsCount) {
             console.error(`Expected ${this.sensorsCount} inputs, but got ${inputs.length}`);
-            return;
+            return [];
         }
 
         // layers
@@ -118,9 +132,33 @@ export class NeuralNetwork {
             previousOutputs = currentOutputs;
             currentOutputs = [];
         }
+
         console.log(this.layers[this.layers.length - 1][0].output);
         console.log(this.layers[this.layers.length - 1][1].output);
         console.log(this.layers[this.layers.length - 1][2].output);
         console.log(this.layers[this.layers.length - 1][3].output);
+
+        this.outputs = this.layers[this.layers.length - 1];
+        return this.outputs;
+    }
+
+    meanSquareError(el1: Array<Neuron>, el2: number[]): number {
+        let sum = 0;
+        for (let i = 0; i < el1.length; i++) {
+            sum += Math.pow(el1[i].output - el2[i], 2);
+        }
+        return sum;
+    }
+
+    backPropagation(loss: number) {
+        console.log(loss);
+    }
+
+    train(buffer: Array<{ state: number[]; bestActions: number[] }>) {
+        for (const item of buffer) {
+            let predicted: Array<Neuron> = this.fireNeurons(item.state);
+            let loss: number = this.meanSquareError(predicted, item.bestActions);
+            this.backPropagation(loss);
+        }
     }
 }
